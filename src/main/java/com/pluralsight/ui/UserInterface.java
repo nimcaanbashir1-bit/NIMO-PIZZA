@@ -32,6 +32,80 @@ public class UserInterface {
         receiptWriter = new ReceiptWriter();
     }
 
+    // ==================== Home screen ====================
+    public void display() {
+        boolean running = true;
+
+        while (running) {
+            System.out.println("\n===== Welcome to PIZZA-licious =====");
+            System.out.println("1) New Order");
+            System.out.println("0) Exit");
+
+            int choice = readInt("Choose an option: ");
+            switch (choice) {
+                case 1:
+                    currentOrder = new Order();
+                    showOrderScreen();
+                    break;
+                case 0:
+                    running = false;
+                    System.out.println("Thanks for visiting PIZZA-licious!");
+                    break;
+                default:
+                    System.out.println("Invalid option, try again.");
+            }
+        }
+    }
+
+    // ==================== Order screen ====================
+    private void showOrderScreen() {
+        boolean ordering = true;
+
+        while (ordering) {
+            System.out.println("\n===== Your Order =====");
+            if (currentOrder.getItems().isEmpty()) {
+                System.out.println("(no items yet)");
+            } else {
+                for (OrderItem item : currentOrder.getItems()) {
+                    System.out.println("- " + item.getDescription());
+                }
+                System.out.printf("Current total: $%.2f%n", currentOrder.getTotal());
+            }
+
+            System.out.println("\n1) Add Pizza");
+            System.out.println("2) Add Drink");
+            System.out.println("3) Add Garlic Knots");
+            System.out.println("4) Checkout");
+            System.out.println("0) Cancel Order");
+
+            int choice = readInt("Choose an option: ");
+            switch (choice) {
+                case 1:
+                    addPizza();
+                    break;
+                case 2:
+                    addDrink();
+                    break;
+                case 3:
+                    addGarlicKnots();
+                    break;
+                case 4:
+                    // checkout returns true when the order is finished (confirmed or cancelled)
+                    if (checkout()) {
+                        ordering = false;
+                    }
+                    break;
+                case 0:
+                    currentOrder = null;
+                    System.out.println("Order cancelled.");
+                    ordering = false;
+                    break;
+                default:
+                    System.out.println("Invalid option, try again.");
+            }
+        }
+    }
+
     // ==================== Input helpers ====================
     // Reads a whole number; keeps asking until the user types one
     private int readInt(String prompt) {
