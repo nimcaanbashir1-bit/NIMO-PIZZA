@@ -106,6 +106,89 @@ public class UserInterface {
         }
     }
 
+    // ==================== Add Pizza ====================
+    private void addPizza() {
+        System.out.println("\n===== Add Pizza =====");
+        System.out.println("1) Build your own");
+        System.out.println("2) Margherita (signature)");
+        System.out.println("3) Veggie (signature)");
+        int type = readInt("Choose an option: ");
+
+        Pizza pizza;
+        if (type == 2) {
+            pizza = new Margherita();
+            removeToppings(pizza);
+        } else if (type == 3) {
+            pizza = new Veggie();
+            removeToppings(pizza);
+        } else {
+            int crustIndex = chooseOne("Select your crust:", CRUSTS);
+            int sizeIndex = chooseOne("Pizza size:", new String[]{"8\" Personal", "12\" Medium", "16\" Large"});
+            pizza = new Pizza(SIZES[sizeIndex], CRUSTS[crustIndex], false);
+        }
+
+        // Toppings (works for both build-your-own and signature pizzas)
+        addPremiumToppings(pizza, "Meat", MEATS);
+        addPremiumToppings(pizza, "Cheese", CHEESES);
+        addRegularToppings(pizza, "Other toppings", REGULAR_TOPPINGS, "Topping");
+        addRegularToppings(pizza, "Sauces", SAUCES, "Sauce");
+        addRegularToppings(pizza, "Sides", SIDES, "Side");
+
+        boolean stuffed = askYesNo(String.format(
+                "Would you like stuffed crust? (+$%.2f) (y/n): ", Pizza.STUFFED_CRUST_PRICE));
+        pizza.setStuffedCrust(stuffed);
+
+        currentOrder.addItem(pizza);
+        System.out.println("Added: " + pizza.getDescription());
+    }
+
+    // Lets the customer remove toppings from a signature pizza
+    private void removeToppings(Pizza pizza) {
+        System.out.println("\nThis pizza comes with: " + pizza.getToppings());
+        while (true) {
+            System.out.print("Type a topping to remove (or press Enter to keep the rest): ");
+            String name = scanner.nextLine().trim();
+            if (name.isEmpty()) {
+                return;
+            }
+            if (pizza.removeTopping(name)) {
+                System.out.println("Removed " + name + ". Now: " + pizza.getToppings());
+            } else {
+                System.out.println("That topping is not on this pizza.");
+            }
+        }
+    }
+
+    // Meats and cheeses: pick as many as you want, each can be extra
+    private void addPremiumToppings(Pizza pizza, String type, String[] options) {
+        while (true) {
+            int index = chooseMany(type + " (cost extra):", options);
+            if (index == -1) {
+                return;
+            }
+            boolean extra = askYesNo("Extra " + options[index] + "? (y/n): ");
+            if (type.equals("Meat")) {
+                pizza.addTopping(new Meat(options[index], extra));
+            } else {
+                pizza.addTopping(new Cheese(options[index], extra));
+            }
+            System.out.println("Added " + options[index]);
+        }
+    }
+
+    // Regular toppings, sauces, sides: free, pick as many as you want
+    private void addRegularToppings(Pizza pizza, String title, String[] options, String category) {
+        while (true) {
+            int index = chooseMany(title + " (included):", options);
+            if (index == -1) {
+                return;
+            }
+            boolean extra = askYesNo("Extra " + options[index] + "? (y/n): ");
+            pizza.addTopping(new RegularTopping(options[index], extra, category));
+            System.out.println("Added " + options[index]);
+        }
+    }
+
     // ==================== Input helpers ====================
     // Reads a whole number; keeps asking until the user types one
     private int readInt(String prompt) {
