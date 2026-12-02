@@ -189,6 +189,49 @@ public class UserInterface {
         }
     }
 
+    // ==================== Add Drink ====================
+    private void addDrink() {
+        System.out.println("\n===== Add Drink =====");
+        int sizeIndex = chooseOne("Drink size (Small $2.00, Medium $2.50, Large $3.00):", DRINK_SIZES);
+        int flavorIndex = chooseOne("Flavor:", DRINK_FLAVORS);
+
+        Drink drink = new Drink(DRINK_SIZES[sizeIndex], DRINK_FLAVORS[flavorIndex]);
+        currentOrder.addItem(drink);
+        System.out.println("Added: " + drink.getDescription());
+    }
+
+    // ==================== Add Garlic Knots ====================
+    private void addGarlicKnots() {
+        GarlicKnots knots = new GarlicKnots();
+        currentOrder.addItem(knots);
+        System.out.println("Added: " + knots.getDescription());
+    }
+
+    // ==================== Checkout ====================
+    // Returns true if the order is done (confirmed or cancelled),
+    // false if the customer should go back to the order screen.
+    private boolean checkout() {
+        if (!currentOrder.isValid()) {
+            System.out.println("Your order is empty. Add a pizza, drink or garlic knots first.");
+            return false;
+        }
+
+        System.out.println();
+        System.out.println(currentOrder.getDetails());
+        System.out.println("1) Confirm");
+        System.out.println("0) Cancel");
+
+        int choice = readInt("Choose an option: ");
+        if (choice == 1) {
+            receiptWriter.saveReceipt(currentOrder);
+            System.out.println("Thank you for your order!");
+        } else {
+            System.out.println("Order cancelled.");
+        }
+        currentOrder = null;
+        return true;
+    }
+
     // ==================== Input helpers ====================
     // Reads a whole number; keeps asking until the user types one
     private int readInt(String prompt) {
