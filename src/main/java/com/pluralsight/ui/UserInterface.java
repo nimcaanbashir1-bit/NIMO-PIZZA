@@ -1,5 +1,6 @@
 package com.pluralsight.ui;
 
+import com.pluralsight.data.OrderCsvWriter;
 import com.pluralsight.data.ReceiptWriter;
 import com.pluralsight.models.*;
 
@@ -25,11 +26,13 @@ public class UserInterface {
     private Scanner scanner;
     private Order currentOrder;
     private ReceiptWriter receiptWriter;
+    private OrderCsvWriter csvWriter;
 
     // ==================== Constructor ====================
     public UserInterface() {
         scanner = new Scanner(System.in);
         receiptWriter = new ReceiptWriter();
+        csvWriter = new OrderCsvWriter();
     }
 
     // ==================== Home screen ====================
@@ -224,6 +227,7 @@ public class UserInterface {
         int choice = readInt("Choose an option: ");
         if (choice == 1) {
             receiptWriter.saveReceipt(currentOrder);
+            csvWriter.appendOrder(currentOrder);
             System.out.println("Thank you for your order!");
         } else {
             System.out.println("Order cancelled.");
