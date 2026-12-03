@@ -13,6 +13,7 @@ Built in Java for Year Up Capstone 2, using object-oriented design: an interface
 - **Order screen** that lists items in the order they were added, with a running total
 - **Checkout:** shows every item, its toppings and the total, then confirm or cancel
 - **Receipts:** every confirmed order is saved to `receipts/yyyyMMdd-HHmmss.txt`
+- **Order history:** every confirmed order is also added as one line to `receipts/orders.csv` (date, time, item counts, total, receipt file)
 - **Input checks:** letters or out-of-range numbers re-prompt, and empty orders can't be checked out
  
 ## Pricing
@@ -50,7 +51,8 @@ src/main/java/com/pluralsight
 │   ├── Drink, GarlicKnots   other order items
 │   └── Topping              abstract; Meat, Cheese, RegularTopping extend it
 ├── data/
-│   └── ReceiptWriter        saves receipts to files
+│   ├── ReceiptWriter        saves receipts to files
+│   └── OrderCsvWriter       appends every order to orders.csv
 └── ui/
     └── UserInterface        all the menus and screens
 ```
@@ -128,6 +130,10 @@ classDiagram
         +saveReceipt(Order order) boolean
     }
  
+    class OrderCsvWriter {
+        +appendOrder(Order order) boolean
+    }
+ 
     class UserInterface {
         -Scanner scanner
         -Order currentOrder
@@ -164,6 +170,7 @@ classDiagram
     PizzaApp --> UserInterface : starts
     UserInterface --> Order : builds
     UserInterface --> ReceiptWriter : uses
+    UserInterface --> OrderCsvWriter : uses
  
     Pizza <|-- SignaturePizza : bonus
     SignaturePizza <|-- Margherita
